@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#102e58">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>SUPER WHITE WASHING POWDER — Factory Management</title>
+<script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+<script defer src="https://unpkg.com/@zxing/library@0.19.1/umd/index.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif}
+html,body{height:100%;overflow:hidden}
+body{background:#f0f4f8;display:flex;color:#1a2b3c}
+
+/* LOGIN */
+#loginScreen{position:fixed;inset:0;background:linear-gradient(135deg,#0a3d2a,#0a6e4f);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px}
+.login-box{background:#fff;padding:30px;border-radius:14px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.login-box h1{text-align:center;color:#0a6e4f;font-size:22px;margin-bottom:6px;font-weight:900}
+.login-box p{text-align:center;color:#666;font-size:12px;margin-bottom:20px;font-weight:700}
+.login-box input{width:100%;padding:11px;border:2px solid #bcd;border-radius:7px;font-size:14px;margin-bottom:12px;font-weight:600;font-family:inherit}
+.login-box input:focus{outline:none;border-color:#0a6e4f}
+.login-box button{width:100%;padding:12px;background:#0a6e4f;color:#fff;border:none;border-radius:7px;font-weight:900;font-size:15px;cursor:pointer;font-family:inherit}
+.login-box button:hover{background:#0d8a63}
+.login-box .hint{margin-top:12px;font-size:11px;text-align:center;color:#999;font-weight:700}
+
+/* SIDEBAR */
+.sidebar{width:230px;background:linear-gradient(180deg,#0a3d2a,#0a6e4f);color:#fff;display:flex;flex-direction:column;box-shadow:3px 0 12px rgba(0,0,0,.15);z-index:100;flex-shrink:0}
+.sidebar .brand{padding:16px 12px;text-align:center;border-bottom:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.15)}
+.sidebar .brand h1{font-size:14px;font-weight:900;letter-spacing:.3px;line-height:1.3}
+.sidebar .user-info{padding:8px 12px;font-size:10.5px;background:rgba(0,0,0,.2);border-bottom:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.sidebar .user-info button{background:#c0392b;border:none;color:#fff;padding:3px 8px;border-radius:4px;font-size:9px;cursor:pointer;font-weight:900}
+.sidebar nav{flex:1;padding:6px 0;display:flex;flex-direction:column;gap:1px;overflow-y:auto}
+.sidebar nav button{background:none;border:none;color:#d8f0e5;padding:9px 12px;text-align:left;cursor:pointer;font-size:12px;font-weight:700;display:flex;align-items:center;gap:8px;border-left:3px solid transparent;font-family:inherit}
+.sidebar nav button:hover{background:rgba(255,255,255,.08);color:#fff}
+.sidebar nav button.active{background:rgba(255,255,255,.15);color:#fff;border-left-color:#ffd166;font-weight:900}
+.sidebar nav button .ico{font-size:14px;width:18px;text-align:center}
+.sidebar .footer{padding:6px;font-size:9px;opacity:.7;text-align:center;border-top:1px solid rgba(255,255,255,.15);font-weight:700}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.topbar{background:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #dde;flex-shrink:0}
+.topbar .page-title{font-size:16px;font-weight:900;color:#0a3d2a}
+.topbar .badge-info{font-size:11px;font-weight:700;color:#0a6e4f;background:#e8f5ef;padding:5px 12px;border-radius:20px}
+.page-wrap{flex:1;overflow-y:auto;padding:12px}
+.page{display:none}.page.active{display:block}
+
+.card{background:#fff;border-radius:8px;padding:12px;margin-bottom:10px;box-shadow:0 2px 6px rgba(0,0,0,.06);border:1px solid #e5eef5}
+.card h3{margin-bottom:9px;color:#0a6e4f;border-bottom:1px solid #e0efe8;padding-bottom:5px;font-weight:800;font-size:13px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:3px;flex:1;min-width:110px}
+.field label{font-size:10.5px;font-weight:700;color:#456}
+.field input,.field select,.field textarea{padding:6px;border:1.5px solid #bcd;border-radius:5px;font-size:12px;background:#fafffd;font-weight:600;font-family:inherit}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:#0a6e4f;background:#fff}
+button.btn{background:#0a6e4f;color:#fff;border:none;padding:7px 12px;border-radius:5px;cursor:pointer;font-size:12px;font-weight:700;font-family:inherit}
+button.btn:hover{background:#0d8a63}
+button.btn.alt{background:#1a6fb5}button.btn.warn{background:#c0392b}
+button.btn.small{padding:4px 7px;font-size:10.5px}
+button.btn.gold{background:#d4a017}button.btn.purple{background:#7b3fa0}
+
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:5px;border-bottom:1px solid #e2eef5;text-align:left;font-weight:600}
+th{background:#f0f8f4;color:#0a6e4f;font-size:10px;text-transform:uppercase;font-weight:800}
+tr:hover{background:#f7fdfa}
+
+.badge{padding:2px 6px;border-radius:9px;font-size:9.5px;font-weight:700;display:inline-block}
+.bg-ok{background:#d4f5e5;color:#0a6e4f}
+.bg-warn{background:#fff3cd;color:#856404}
+.bg-danger{background:#f8d7da;color:#842029}
+.bg-info{background:#d1e7f7;color:#1a6fb5}
+
+/* POS */
+.pos-layout{display:flex;gap:10px;height:calc(100vh - 110px)}
+.pos-left{flex:1;display:flex;flex-direction:column;min-width:0;background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.08);border:1px solid #dde;overflow:hidden}
+.pos-right{width:330px;flex-shrink:0;display:flex;flex-direction:column;background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.08);border:1px solid #dde;overflow:hidden}
+.pos-search{padding:8px;border-bottom:1px solid #eef;display:flex;gap:5px}
+.pos-search input{flex:1;padding:8px;border:2px solid #0a6e4f;border-radius:6px;font-size:12px;font-weight:700;font-family:inherit}
+.prod-tiles{flex:1;overflow-y:auto;padding:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;align-content:start}
+.prod-tile{background:#fff;border:2px solid #d5e5dd;border-radius:6px;padding:6px;cursor:pointer;text-align:center;user-select:none;position:relative}
+.prod-tile:hover{border-color:#0a6e4f;background:#f0faf5;transform:translateY(-1px);box-shadow:0 2px 6px rgba(10,110,79,.15)}
+.prod-tile:active{transform:scale(.97)}
+.prod-tile.out{opacity:.4;cursor:not-allowed;background:#fff0f0;border-color:#f8b0b0}
+.prod-tile .p-img{width:100%;height:45px;object-fit:cover;border-radius:4px;margin-bottom:3px;background:#f5f5f5}
+.prod-tile .p-img-ph{width:100%;height:45px;background:#f0f0f0;border-radius:4px;margin-bottom:3px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#ccc}
+.prod-tile .p-name{font-size:10.5px;font-weight:800;line-height:1.15;min-height:24px;display:flex;align-items:center;justify-content:center}
+.prod-tile .p-price{font-size:11px;font-weight:900;color:#0a6e4f;margin-top:2px}
+.prod-tile .p-meta{font-size:9px;color:#666;font-weight:700;margin-top:1px}
+.prod-tile .p-batch{position:absolute;top:3px;right:3px;background:#ffd166;color:#000;font-size:8px;padding:1px 3px;border-radius:3px;font-weight:900}
+
+.cart-header{padding:8px 10px;background:#0a6e4f;color:#fff;font-weight:900;font-size:12px;display:flex;justify-content:space-between}
+.cart-items{flex:1;overflow-y:auto;padding:5px}
+.cart-item{padding:5px 3px;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:700;gap:3px}
+.cart-item .ci-name{flex:1;line-height:1.15}
+.cart-item .ci-qty{display:flex;align-items:center;gap:2px}
+.cart-item .ci-qty button{width:16px;height:16px;border:none;border-radius:3px;background:#0a6e4f;color:#fff;font-weight:900;cursor:pointer;font-size:10px;line-height:1}
+.cart-item .ci-total{min-width:52px;text-align:right;font-weight:900;color:#0a6e4f}
+.cart-item .ci-del{background:none;border:none;color:#c0392b;font-size:12px;cursor:pointer;padding:0 1px}
+.cart-footer{padding:6px 8px;border-top:2px solid #0a6e4f;background:#fafffd}
+.cart-line{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;padding:1.5px 0;gap:4px}
+.cart-line.grand{font-size:14px;font-weight:900;color:#0a6e4f;border-top:1px solid #0a6e4f;padding-top:3px;margin-top:2px}
+.cart-line.extra{color:#7b3fa0}
+.cart-line input{padding:3px;border:1px solid #bcd;border-radius:3px;font-weight:700;font-size:10px;font-family:inherit}
+.checkout-btn{width:100%;padding:9px;background:#d4a017;color:#fff;border:none;border-radius:6px;font-weight:900;font-size:13px;cursor:pointer;margin-top:5px;font-family:inherit}
+.checkout-btn:hover{background:#b8860b}
+
+/* MODAL */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:2000;padding:10px}
+.modal.show{display:flex}
+.modal-content{background:#fff;border-radius:10px;padding:14px;max-width:400px;width:100%;max-height:92vh;overflow:auto;position:relative}
+
+/* RECEIPT */
+.receipt{font-family:'Courier New',monospace;font-size:10.5px;background:#fff;color:#000;padding:7px 9px;border:1px solid #000;max-width:280px;margin:0 auto;font-weight:900;line-height:1.22}
+.receipt h2{text-align:center;font-size:14px;margin-bottom:2px;font-weight:900;letter-spacing:1px}
+.receipt .center{text-align:center}
+.receipt .small{font-size:9px;font-weight:900;text-align:center;line-height:1.25}
+.receipt hr{border:none;border-top:1px dashed #000;margin:3px 0}
+.receipt .meta-line{font-size:9px;font-weight:900;line-height:1.3}
+.receipt table{font-size:9px;font-weight:900;width:100%}
+.receipt th{border-bottom:1px solid #000;font-weight:900;padding:1px;font-size:8.5px;text-align:left}
+.receipt td{font-weight:900;padding:1px;border:none}
+.receipt .totals{margin-top:2px}
+.receipt .totals div{display:flex;justify-content:space-between;font-weight:900;font-size:10px;padding:1px 0}
+.receipt .totals .grand{font-size:11.5px;border-top:2px solid #000;border-bottom:2px solid #000;padding:2.5px 0;margin:2px 0}
+.receipt .balance-due{font-weight:900;border:2px solid #000;padding:3px;margin-top:3px;font-size:10.5px;display:flex;justify-content:space-between}
+.receipt .thanks{font-size:9px;font-weight:900;text-align:center;margin-top:2px}
+.receipt .logo{max-width:60px;display:block;margin:0 auto 3px}
+
+.toast{position:fixed;bottom:16px;right:16px;background:#0a6e4f;color:#fff;padding:10px 16px;border-radius:6px;opacity:0;transition:.3s;z-index:3000;font-size:12px;font-weight:700;max-width:300px}
+.toast.show{opacity:1}
+.toast.err{background:#c0392b}
+.toast.info{background:#1a6fb5}
+
+.group-tag{display:inline-block;background:#e8f0f8;padding:1.5px 6px;border-radius:7px;font-size:9px;margin:1px;color:#1a6fb5;font-weight:700}
+.img-thumb{width:32px;height:32px;object-fit:cover;border-radius:4px;cursor:pointer;border:1px solid #ccc}
+.qr-box{display:inline-block;padding:4px;background:#fff;border:1px solid #ccc}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.stat-box{background:linear-gradient(135deg,#0a6e4f,#12926b);color:#fff;padding:10px;border-radius:7px;text-align:center;font-weight:700;font-size:11px}
+.stat-box .num{font-size:18px;font-weight:900;margin-top:2px}
+.stat-box.blue{background:linear-gradient(135deg,#1a6fb5,#2c8dd1)}
+.stat-box.gold{background:linear-gradient(135deg,#b8860b,#d4a017)}
+.stat-box.red{background:linear-gradient(135deg,#a93226,#c0392b)}
+.tabs{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
+.tabs button{background:#dbe9f2;border:none;padding:5px 10px;border-radius:5px;cursor:pointer;font-size:11px;font-weight:700;font-family:inherit}
+.tabs button.active{background:#0a6e4f;color:#fff}
+
+/* Autocomplete */
+.autocomplete-wrap{position:relative}
+.autocomplete-list{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #bcd;border-radius:5px;max-height:200px;overflow-y:auto;z-index:500;display:none;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.autocomplete-list.show{display:block}
+.autocomplete-item{padding:6px 8px;font-size:11px;font-weight:700;cursor:pointer;border-bottom:1px solid #f0f0f0}
+.autocomplete-item:hover{background:#f0faf5}
+
+/* Scanner overlay */
+.scanner-overlay{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:5000;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+.scanner-overlay.show{display:flex}
+.scanner-overlay video{max-width:100%;max-height:70vh;border-radius:8px}
+.scanner-overlay .close-scan{color:#fff;font-size:16px;font-weight:900;padding:10px 20px;background:#c0392b;border:none;border-radius:6px;margin-top:12px;cursor:pointer;font-family:inherit}
+.scanner-overlay h3{color:#fff;margin-bottom:12px;font-weight:900}
+
+@media (max-width:900px){
+  .sidebar{width:50px}.sidebar .brand h1{font-size:8px}.sidebar .user-info{display:none}
+  .sidebar nav button{padding:8px 4px;justify-content:center;font-size:0}
+  .sidebar nav button .ico{font-size:16px;width:auto}.sidebar .footer{display:none}
+  .pos-layout{flex-direction:column;height:auto}.pos-right{width:100%;max-height:350px}
+}
+.store-logo{display:block;max-width:76px;max-height:76px;object-fit:contain;margin:0 auto 10px;border-radius:8px;background:white}.store-logo[hidden]{display:none}.welcome-card{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:18px}.welcome-card h3{font-size:17px;border:0;margin:0}.welcome-card p{font-size:12px;color:#526579}.card{border-radius:12px}.sidebar .brand{padding:22px 12px}.sidebar nav button{padding-top:10px;padding-bottom:10px}.topbar{padding:14px 18px}.stat-box{padding:16px}.prod-tile .p-img-ph:empty:after{content:'📦'}.login-box{max-width:440px}.login-box h1{line-height:1.3}.page-wrap{padding:16px}/* SUPER WHITE — touch-first factory workspace */
+:root{--ink:#142d4a;--nav:#102e58;--blue:#175ac6;--teal:#087b8a;--surface:#fff;--line:#dce6f1;--muted:#63768d}
+html,body{height:100%;height:100dvh;background:#eff5fc;color:var(--ink);font-size:16px}
+body{overscroll-behavior:none}
+#loginScreen{background:radial-gradient(ellipse at 15% 10%,#2864a6,#102e58 58%,#091e3e);overflow-y:auto}
+.login-box{padding:30px;border-radius:24px;box-shadow:0 22px 64px #071b3d66;max-width:420px}
+.login-box h1{font-size:24px;letter-spacing:-.6px;color:var(--nav)}
+.login-box p{font-size:14px;color:var(--muted)}
+.login-box input{font-size:16px;min-height:48px;background:#f8fbff;border-color:var(--line)}
+.login-box button{min-height:48px;background:var(--blue);border-radius:12px}
+.login-box .hint{font-size:13px;line-height:1.5}
+.brand-mark{width:76px;height:76px;border-radius:22px;display:grid;place-items:center;background:linear-gradient(145deg,#175ac6,#12a1b2);color:#fff;font-size:25px;font-weight:900;letter-spacing:-1px;margin:0 auto 12px;box-shadow:0 9px 18px #175ac633}
+.sidebar{background:linear-gradient(180deg,#102e58,#134574);width:248px}
+.sidebar .brand{padding:25px 18px}
+.sidebar .brand h1{font-size:18px;letter-spacing:.3px}
+.sidebar .brand .brand-mark{width:52px;height:52px;border-radius:14px;font-size:19px;box-shadow:none}
+.sidebar .user-info{font-size:13px;gap:6px}
+.sidebar .user-info button{font-size:12px;padding:8px}
+.sidebar nav button{min-height:45px;font-size:14px;color:#e1edff;padding:9px 16px;gap:12px}
+.sidebar nav button.active{background:#ffffff20;border-left-color:#75e8de;color:#fff}
+.sidebar .footer{font-size:12px;padding:10px}
+.topbar{min-height:64px;padding:12px 20px;gap:10px;position:relative}
+.topbar .page-title{font-size:19px;color:var(--nav);min-width:0;flex:1}
+.topbar .badge-info{font-size:12px;color:var(--blue);background:#eaf2ff;white-space:nowrap}
+.page-wrap{padding:18px;overflow-y:auto;min-width:0;overflow-x:hidden;scrollbar-gutter:stable}
+.card{padding:17px;border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 12px #173a6410;margin-bottom:14px;min-width:0}
+.card h3{font-size:17px;color:var(--nav);border-color:var(--line);padding-bottom:8px;line-height:1.3}
+.row{gap:12px}
+.field{min-width:135px;gap:6px}
+.field label{font-size:14px;color:#405671;line-height:1.25}
+.field input,.field select,.field textarea{font-size:16px;min-height:44px;border:1px solid #c9d9ec;border-radius:10px;padding:10px;background:#fbfdff;min-width:0;max-width:100%;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#2163cb;box-shadow:0 0 0 3px #2163cb19}
+button.btn{font-size:14px;min-height:43px;border-radius:10px;background:#175ac6;padding:10px 15px;line-height:1.2;white-space:normal}
+button.btn:hover{background:#124ba7}
+button.btn.alt{background:#087b8a}button.btn.warn{background:#b42335}button.btn.gold{background:#9a6700}button.btn.purple{background:#6049a5}
+button.btn.small{min-height:37px;font-size:13px;padding:8px 10px}
+.welcome-card,.factory-hero{background:linear-gradient(125deg,#ffffff,#e7f4ff);border-color:#d6e6fb;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px}
+.welcome-card h3,.factory-hero h3{font-size:22px;border:0;padding:0;margin-bottom:5px;font-weight:850}
+.welcome-card p,.factory-hero p{font-size:14px;line-height:1.5;color:#425d7b;max-width:620px}
+.factory-hero>div{flex:1;min-width:200px}.help-copy{font-size:13px;line-height:1.5;color:var(--muted);margin-top:9px}
+.factory-total{background:#e8f4fd;border:1px solid #cee4f8;color:var(--nav);font-weight:800;font-size:15px;padding:13px;margin:14px 0;border-radius:12px;line-height:1.5}
+.full-btn{width:100%}
+.section-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.section-head h3{border:0;margin:0;padding:0}
+.table-scroll{overflow:auto;-webkit-overflow-scrolling:touch;margin-top:12px;max-width:100%}
+.table-scroll table{min-width:560px}
+table{font-size:14px;line-height:1.4}
+th,td{padding:10px 8px;text-align:left;vertical-align:middle}
+th{font-size:12px;background:#ebf3ff;color:#27528e;white-space:nowrap}
+td small{color:var(--muted)}
+.empty-cell{text-align:center;padding:20px;color:var(--muted)}
+.badge{font-size:12px;padding:5px 9px}
+.stat-box{border:1px solid #dce8f6;background:#fff;color:var(--nav);text-align:left;padding:16px;border-radius:15px;font-size:13px;box-shadow:0 2px 8px #193b6410}
+.stat-box.blue,.stat-box.gold,.stat-box.red{background:#fff;color:var(--nav)}
+.stat-box .num{font-size:21px;line-height:1.3;overflow-wrap:anywhere}
+.stat-box.red .num{color:#a62939}.stat-box.gold .num{color:#986400}
+.stats-grid{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.factory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin:12px 0 15px}
+.metric{background:linear-gradient(145deg,#175ac6,#12498f);color:#fff;border-radius:15px;padding:15px;min-width:0;display:flex;gap:5px;flex-direction:column}
+.metric:nth-child(2){background:linear-gradient(145deg,#087b8a,#075e78)}
+.metric:nth-child(3){background:linear-gradient(145deg,#194371,#102e58)}
+.metric:nth-child(4){background:linear-gradient(145deg,#375dac,#24457e)}
+.metric span{font-size:13px}.metric strong{font-size:22px;overflow-wrap:anywhere}.metric small{font-size:12px;line-height:1.3;color:#d9e8ff}
+.quick-actions{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px}.quick-actions button{flex:1;min-width:135px}
+.pos-layout{height:calc(100dvh - 112px);gap:12px}
+.pos-left,.pos-right{border-radius:14px;border-color:var(--line)}
+.pos-right{width:400px}
+.prod-tiles{gap:9px;padding:10px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.prod-tile{padding:10px;border:1px solid #cedef3;border-radius:12px;min-height:125px}
+.prod-tile .p-img-ph{background:#e9f3ff;height:52px;color:#175ac6}.prod-tile .p-img-ph:empty:after{content:'SW';font-weight:900;font-size:21px}
+.prod-tile .p-name{font-size:14px;min-height:32px;line-height:1.25}.prod-tile .p-price{color:#175ac6;font-size:15px}.prod-tile .p-meta{font-size:12px}
+.pos-search input{font-size:16px;min-width:0;border:1px solid #c6d7eb;min-height:44px}
+.cart-header{background:var(--blue);font-size:15px;padding:12px}
+.cart-item{font-size:14px;padding:9px 4px;gap:6px}.cart-item .ci-qty button{width:36px;height:36px;font-size:20px;border-radius:8px;background:var(--blue)}
+.cart-item .ci-qty input{width:60px;min-height:36px;font-size:16px;text-align:center;border:1px solid var(--line);border-radius:8px}
+.cart-item .ci-total{min-width:65px}.cart-item .ci-del{min-width:30px;min-height:35px;font-size:18px}
+.cart-footer{padding:12px;border-top:2px solid var(--blue);background:#f8fbff}
+.cart-line{font-size:14px;min-height:35px;gap:6px;flex-wrap:wrap}.cart-line input{font-size:16px!important;border-radius:7px;padding:6px!important;min-height:34px;max-width:100%!important}
+.cart-line.grand{font-size:18px;color:var(--blue);border-top-color:var(--blue)}
+.checkout-btn{min-height:48px;font-size:16px;background:var(--blue);border-radius:10px}
+.bill-contact{display:grid!important;grid-template-columns:1fr 1fr;gap:7px!important}.bill-contact input{font-size:16px!important;min-width:0;width:100%;padding:9px!important;border-radius:8px!important}
+.bill-contact input:last-child{grid-column:1/-1}
+.modal-content{max-width:560px;border-radius:17px;padding:18px;overscroll-behavior:contain}
+.toast{font-size:14px;max-width:min(88vw,360px);line-height:1.4}
+.mobile-menu,.mobile-nav,.nav-overlay{display:none}
+.notice{background:#fff7e2;border:1px solid #ecd597;color:#7c5400;padding:12px;border-radius:12px;line-height:1.5;font-size:13px;margin:0 0 12px}
+@media(max-width:1020px){.sidebar{width:225px}.sidebar .brand h1{font-size:16px}.sidebar .user-info{display:flex}.sidebar nav button{font-size:14px;justify-content:flex-start;padding:10px 14px}.sidebar nav button .ico{font-size:17px;width:22px}.sidebar .footer{display:block}.pos-layout{flex-direction:column;height:auto}.pos-right{width:100%;max-height:none}.prod-tiles{max-height:420px}.cart-items{max-height:350px;min-height:80px}}
+@media(max-width:760px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;height:100dvh;width:min(86vw,310px)!important;transform:translateX(-102%);transition:transform .22s ease;z-index:1200;box-shadow:12px 0 48px #102e5840}
+  .sidebar.drawer-open{transform:translateX(0)}.sidebar .brand{padding:18px}
+  .nav-overlay.drawer-open{display:block;position:fixed;inset:0;z-index:1199;background:#0b1c3a80}
+  .mobile-menu{display:grid;place-items:center;min-width:44px;height:44px;border-radius:11px;background:#edf4ff;border:1px solid #d8e7fa;color:#175ac6;font-size:22px;cursor:pointer}
+  .topbar{padding:8px 12px;min-height:61px;position:relative}
+  .topbar .badge-info{display:none}.topbar .page-title{font-size:17px;line-height:1.2}
+  .page-wrap{padding:12px 10px calc(86px + env(safe-area-inset-bottom,0px));scrollbar-gutter:auto}
+  .mobile-nav{display:flex;position:fixed;z-index:1000;bottom:0;left:0;right:0;padding:7px 5px calc(7px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 20px #142d4a12;justify-content:space-around}
+  .mobile-nav button{background:none;border:0;display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:50px;font-size:11px;font-weight:750;color:#536881;border-radius:10px;padding:4px}
+  .mobile-nav button span{font-size:20px;line-height:1}.mobile-nav button.active{background:#eaf2ff;color:#175ac6}
+  .card{padding:13px;margin-bottom:12px;border-radius:14px}
+  .card h3{font-size:16px}.factory-hero,.welcome-card{padding:16px}.factory-hero h3,.welcome-card h3{font-size:20px}
+  .row{gap:11px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+  .row>.field{min-width:0;width:100%!important;flex:auto!important;grid-column:span 1}
+  .row>.field:has(input[type=file]),.row>.field:has(textarea),.row>.field:has(button){grid-column:1/-1}
+  .row>.field:has(button) label{display:none}.row>.field:has(button) button{width:100%}
+  .field label{font-size:13px}.field input,.field select,.field textarea{font-size:16px;min-width:0;max-width:100%}
+  .stats-grid,.factory-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .metric,.stat-box{padding:12px;min-width:0}.metric strong,.stat-box .num{font-size:18px}
+  .quick-actions button{min-width:110px}
+  .page .card div[style*="display:flex"],.page .card div[style*="display: flex"]{flex-wrap:wrap!important;gap:7px!important}
+  .page .card div[style*="overflow:auto"],.page .card div[style*="overflow: auto"],.table-scroll{max-width:100%!important;max-height:none!important;overflow:auto!important}
+  .page table{min-width:510px}.page table td,.page table th{font-size:13px;padding:9px 7px;white-space:normal}
+  #dashExpiry,#expiryList,#lowstockList,#reportResult,#closing .card>div:has(table){overflow-x:auto}
+  .page .card .section-head h3{min-width:0}
+  .pos-layout{gap:12px}.pos-left,.pos-right{width:100%;max-height:none}.prod-tiles{max-height:300px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cart-items{max-height:none;min-height:88px}.cart-item{flex-wrap:wrap}.cart-footer{padding:12px}
+  .cart-line input{flex:0 1 82px;width:82px!important}.cart-line.extra{flex-wrap:wrap}.cart-line .btn{min-height:40px}
+  .cart-item .ci-name{min-width:120px}.cart-item .ci-qty{flex-shrink:0}.cart-item .ci-total{margin-left:auto}
+  .toast{bottom:calc(83px + env(safe-area-inset-bottom,0px));right:10px;z-index:3000}
+  .modal-content{max-height:90dvh}.receipt table{min-width:0!important}.receipt h2{font-size:14px}
+  .login-box{padding:24px}.login-box h1{font-size:22px}
+}
+@media(max-width:365px){.row{grid-template-columns:1fr}.factory-grid,.stats-grid{gap:6px}.metric,.stat-box{padding:10px}.metric strong,.stat-box .num{font-size:16px}.mobile-nav button{font-size:10px}}
+@media print{.receipt table{min-width:0!important}.mobile-nav{display:none!important}}
+
+[hidden]{display:none!important}
+</style>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box"><div class="brand-mark" aria-hidden="true">SW</div><img id="loginLogo" class="store-logo" hidden>
+    <h1>SUPER WHITE WASHING POWDER</h1>
+    <p>Factory &amp; Wholesale Management</p>
+    <input id="loginUser" placeholder="Username" autocomplete="username">
+    <input id="loginPass" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button onclick="doLogin()">🔐 Login</button>
+    <div class="hint">Initial local login: admin / admin123</div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" style="display:none" id="sidebar">
+  <div class="brand"><div class="brand-mark" aria-hidden="true">SW</div><img id="sidebarLogo" class="store-logo" hidden><h1>SUPER WHITE WASHING POWDER</h1></div>
+  <div class="user-info"><span id="currentUserLabel">👤 User</span><button onclick="doLogout()">Logout</button></div>
+  <nav id="navMenu">
+    <button class="active" data-page="dashboard"><span class="ico">📊</span> Dashboard</button>
+    <button data-page="billing"><span class="ico">🧾</span> POS / Sale</button>
+    <button data-page="products"><span class="ico">📦</span> Finished Products</button>
+    <button data-page="materials"><span class="ico">🧴</span> Raw Materials</button>
+    <button data-page="materialPurchases"><span class="ico">🚚</span> Material Purchases</button>
+    <button data-page="production"><span class="ico">🏭</span> Production</button>
+    <button data-page="expenses"><span class="ico">💳</span> Expenses</button>
+    <button data-page="purchases"><span class="ico">🛒</span> Finished Goods Purchases</button>
+    <button data-page="suppliers"><span class="ico">🏭</span> Suppliers</button>
+    <button data-page="sales"><span class="ico">📜</span> Sales History</button>
+    <button data-page="returns"><span class="ico">↩️</span> Returns</button>
+    <button data-page="customers"><span class="ico">👤</span> Customers</button>
+    <button data-page="arrears"><span class="ico">💰</span> Arrears</button>
+    <button data-page="expiry"><span class="ico">⏰</span> Expiry</button>
+    <button data-page="lowstock"><span class="ico">📉</span> Low Stock</button>
+    <button data-page="reports"><span class="ico">📈</span> Reports</button>
+    <button data-page="closing"><span class="ico">🌙</span> Daily Closing</button>
+    <button data-page="groups"><span class="ico">🏷️</span> Groups</button>
+    <button data-page="users"><span class="ico">🔐</span> Users</button>
+    <button data-page="backup"><span class="ico">💾</span> Backup</button>
+  </nav>
+  <div class="footer">Powered by FMUMS</div>
+</aside>
+
+<div id="navOverlay" class="nav-overlay" onclick="closeDrawer()"></div>
+<!-- MAIN -->
+<main class="main" style="display:none" id="mainApp">
+  <div class="topbar"><button type="button" id="mobileMenu" class="mobile-menu" aria-label="Open navigation" aria-expanded="false" onclick="toggleDrawer()">☰</button>
+    <div class="page-title" id="topTitle">📊 Dashboard</div>
+    <div class="badge-info" id="topInfo"></div>
+  </div>
+  <div class="page-wrap">
+
+  <!-- DASHBOARD -->
+  <div id="dashboard" class="page active">
+    <div class="card welcome-card"><div><h3>Factory overview</h3><p>Track production, material stock, wholesale sales and customer balances.</p></div><div id="brandTools"><button class="btn alt" onclick="document.getElementById('logoFile').click()">Upload logo</button> <button class="btn small" onclick="removeLogo()">Remove logo</button><input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="uploadLogo(event)"></div></div><div id="factoryStats" class="factory-grid"></div><div id="factoryQuick" class="quick-actions"><button class="btn" onclick="navigateTo('production')">New production</button><button class="btn alt" onclick="navigateTo('materials')">Raw materials</button><button class="btn alt" onclick="navigateTo('materialPurchases')">Receive stock</button></div><div class="notice">Starter product sizes have no configured prices or stock. Enter real prices and opening stock before selling. Data is stored in this browser; make regular JSON backups.</div><div class="stats-grid" id="dashStats"></div>
+    <div class="card" style="margin-top:10px"><h3>⏰ Expiring Soon</h3><div id="dashExpiry"></div></div>
+  </div>
+
+  <!-- POS / BILLING -->
+  <div id="billing" class="page">
+    <div class="pos-layout">
+      <div class="pos-left">
+        <div class="pos-search">
+          <input id="billProdSearch" placeholder="🔍 Search / scan barcode..." oninput="renderProductTiles()" onkeydown="if(event.key==='Enter'){handleBarcodeSearch(this.value);this.value='';renderProductTiles();}">
+          <button class="btn alt" onclick="openScanner()" title="Camera Scan">📷</button>
+        </div>
+        <div id="prodTileGrid" class="prod-tiles"></div>
+      </div>
+      <div class="pos-right">
+        <div class="cart-header"><span>🛒 Checkout</span><span id="cartCount">0 items</span></div>
+        <div class="cart-items" id="cartItems"></div>
+        <div class="cart-footer">
+          <div class="cart-line"><span>Subtotal</span><span id="cartSubtotal">Rs 0</span></div>
+          <div class="cart-line"><span>Extra:</span><input type="text" id="extraLabel" placeholder="Delivery" style="flex:1;max-width:80px"><input type="number" id="extraAmount" placeholder="0" style="width:55px"><button class="btn small purple" onclick="addExtra()">+</button></div>
+          <div id="extraLines"></div>
+          <div class="cart-line"><span>Discount %</span><input type="number" id="cartDiscountPct" value="0" style="width:45px" oninput="renderCart()"><span style="margin:0 4px">or Rs</span><input type="number" id="cartDiscount" value="0" style="width:55px" oninput="renderCart()"></div>
+          <div class="cart-line"><span>Tax %</span><input type="number" id="cartTaxPct" value="0" style="width:45px" oninput="renderCart()"></div>
+          <div class="cart-line grand"><span>TOTAL</span><span id="cartGrand">Rs 0</span></div>
+          <div class="cart-line"><span>Received</span><input type="number" id="cartReceived" value="0" style="width:75px" oninput="renderCart()"></div>
+          <div class="cart-line"><span>Change</span><span id="cartChange">Rs 0</span></div>
+          <div style="margin:5px 0;display:flex;gap:3px" class="bill-contact">
+            <input id="b_customer" placeholder="Customer name" style="flex:1;padding:4px;border:1px solid #bcd;border-radius:4px;font-size:10px;font-weight:700;font-family:inherit">
+            <input id="b_phone" placeholder="Phone" style="flex:1;padding:4px;border:1px solid #bcd;border-radius:4px;font-size:10px;font-weight:700;font-family:inherit">
+          </div>
+          <div style="display:flex;gap:3px;margin-bottom:3px">
+            <input id="b_doctor" placeholder="Order reference (optional)" style="flex:1;padding:4px;border:1px solid #bcd;border-radius:4px;font-size:10px;font-weight:700;font-family:inherit">
+            <button class="btn small alt" onclick="holdBill()" title="Hold">⏸️ Hold</button>
+            <button class="btn small alt" onclick="resumeBill()" title="Resume">▶️</button>
+          </div>
+          <button class="checkout-btn" onclick="finalizeSale()">✅ Finalize & Print</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRODUCTS -->
+  <div id="products" class="page">
+    <div class="card">
+      <h3>Add / Edit Finished Product</h3>
+      <input type="hidden" id="p_editId">
+      <div class="row">
+        <div class="field" style="flex:2"><label>Name *</label><input id="p_name" placeholder="Washing Powder 1 kg"></div>
+        <div class="field"><label>Barcode</label><input id="p_barcode" placeholder="scan or type"></div>
+        <div class="field"><label>Price *</label><input id="p_price" type="number" step="0.01"></div>
+        <div class="field"><label>Cost</label><input id="p_cost" type="number" step="0.01"></div>
+        <div class="field"><label>Stock (packs)</label><input id="p_qty" type="number" value="0"></div>
+        <div class="field"><label>Expiry</label><input id="p_expiry" type="date"></div>
+      </div>
+      <div class="row" style="margin-top:5px">
+        <div class="field"><label>Group</label><input id="p_group" list="groupList" placeholder="Washing Powder"><datalist id="groupList"></datalist></div>
+        <div class="field"><label>Batch No</label><input id="p_batch" placeholder="B-001"></div>
+        <div class="field"><label>Image</label><input type="file" id="p_imgfile" accept="image/*"></div>
+        <div class="field" style="flex:0 0 auto"><label>&nbsp;</label><img id="p_imgpreview" class="img-thumb" style="width:40px;height:40px;display:none"></div>
+        <div class="field" style="flex:0 0 auto"><label>&nbsp;</label><button class="btn" onclick="saveProduct()">💾 Save</button></div>
+        <div class="field" style="flex:0 0 auto"><label>&nbsp;</label><button class="btn warn" onclick="resetProductForm()">✖</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <h3 style="margin:0;border:none;padding:0">📦 Products <span id="prodCount" style="font-size:11px;color:#666"></span></h3>
+        <div style="display:flex;gap:4px">
+          <button class="btn small" onclick="downloadTemplate(false)">Blank Excel Template</button><button class="btn small" onclick="downloadTemplate(true)">Sample Excel</button><button class="btn small alt" onclick="importProductsExcel()">📥 Import Excel</button>
+          <button class="btn small alt" onclick="exportProductsExcel()">📤 Export</button>
+        </div>
+      </div>
+      <p style="font-size:11px;color:#456;margin:8px 0">Download template, enter actual prices and stock, then import. Existing products match by barcode or name + batch; stock is replaced, not added. Starter rows have zero stock and prices; enter actual values.</p><input type="file" id="importFile" accept=".xlsx,.xls" style="display:none" onchange="handleImportFile(event)">
+      <div class="row" style="margin-bottom:5px"><div class="field"><input id="prodSearch" placeholder="🔍 Search name/barcode..." oninput="renderProducts()"></div></div>
+      <div style="overflow:auto;max-height:calc(100vh - 400px)"><table id="prodTable"><thead><tr><th>Img</th><th>Name</th><th>Barcode</th><th>Group</th><th>Price</th><th>Stock</th><th>Expiry</th><th>Batch</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+
+  <div id="materials" class="page">
+    <div class="card factory-hero"><div><h3>Raw &amp; packaging materials</h3><p>Track material stock by kg, litre or piece. Enter opening stock once; use Material Purchases for new stock.</p></div><button class="btn alt" onclick="navigateTo('materialPurchases')">Receive material</button></div>
+    <div class="card"><h3>Add material</h3>
+      <div class="row">
+        <div class="field"><label for="mat_name">Material name *</label><input id="mat_name" placeholder="Detergent base / pouch"></div>
+        <div class="field"><label for="mat_category">Category</label><select id="mat_category"><option>Raw Material</option><option>Packaging</option><option>Other</option></select></div>
+        <div class="field"><label for="mat_unit">Stock unit</label><select id="mat_unit"><option value="kg">kg</option><option value="g">g</option><option value="L">L</option><option value="mL">mL</option><option value="pcs">pcs</option><option value="bags">bags</option><option value="rolls">rolls</option></select></div>
+        <div class="field"><label for="mat_open">Opening stock</label><input id="mat_open" type="number" min="0" step="0.001" value="0"></div>
+        <div class="field"><label for="mat_cost">Opening cost / unit (PKR)</label><input id="mat_cost" type="number" min="0" step="0.01" value="0"></div>
+        <div class="field"><label for="mat_min">Low stock threshold</label><input id="mat_min" type="number" min="0" step="0.001" value="0"></div>
+        <div class="field action-field"><button class="btn" onclick="addMaterial()">Save material</button></div>
+      </div>
+    </div>
+    <div class="card"><div class="section-head"><h3>Material stock</h3><button class="btn alt" onclick="exportMaterials()">Excel</button></div>
+      <div class="field"><input id="mat_search" placeholder="Search materials" oninput="renderMaterials()"></div>
+      <div class="table-scroll"><table id="materialTable"><thead><tr><th>Material</th><th>Category</th><th>Stock</th><th>Avg cost / unit</th><th>Value</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+  <div id="materialPurchases" class="page">
+    <div class="card factory-hero"><div><h3>Material purchases</h3><p>Receive raw or packaging stock and record the supplier payment or outstanding balance.</p></div><button class="btn alt" onclick="navigateTo('suppliers')">Add supplier</button></div>
+    <div class="card"><h3>Receive materials</h3><div class="row">
+      <div class="field"><label for="mp_supplier">Supplier *</label><select id="mp_supplier"></select></div>
+      <div class="field"><label for="mp_item">Material *</label><select id="mp_item" onchange="materialReceiptPreview()"></select></div>
+      <div class="field"><label for="mp_qty">Received quantity</label><input id="mp_qty" type="number" min="0.001" step="0.001" oninput="materialReceiptPreview()"></div>
+      <div class="field"><label for="mp_cost">Cost / stock unit (PKR)</label><input id="mp_cost" type="number" min="0" step="0.01" oninput="materialReceiptPreview()"></div>
+      <div class="field"><label for="mp_paid">Paid to supplier (PKR)</label><input id="mp_paid" type="number" min="0" step="0.01" value="0" oninput="materialReceiptPreview()"></div>
+      <div class="field"><label for="mp_date">Date *</label><input id="mp_date" type="date"></div>
+      <div class="field"><label for="mp_invoice">Supplier invoice / reference</label><input id="mp_invoice" placeholder="Reference"></div>
+    </div><div class="factory-total" id="mp_preview">Purchase total: Rs 0.00</div><button class="btn full-btn" onclick="postMaterialReceipt()">Post material receipt</button></div>
+    <div class="card"><div class="section-head"><h3>Material purchase history</h3><button class="btn alt" onclick="exportMaterialPurchases()">Excel</button></div><div class="table-scroll"><table id="materialPurchaseTable"><thead><tr><th>Date / invoice</th><th>Supplier</th><th>Material</th><th>Quantity</th><th>Total</th><th>Paid</th><th>Due</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+  <div id="production" class="page">
+    <div class="card factory-hero"><div><h3>Production batches</h3><p>Post actual materials consumed and good packs produced. Stock and average unit cost update together.</p></div><button class="btn alt" onclick="navigateTo('products')">Manage products</button></div>
+    <div class="card"><h3>1. Batch output</h3><div class="row">
+      <div class="field"><label for="run_product">Finished product *</label><select id="run_product"></select></div>
+      <div class="field"><label for="run_batch">Batch number *</label><input id="run_batch" placeholder="SW-B001"></div>
+      <div class="field"><label for="run_date">Production date *</label><input id="run_date" type="date"></div>
+      <div class="field"><label for="run_good">Good packs produced *</label><input id="run_good" type="number" min="1" step="1" oninput="renderProductionCost()"></div>
+      <div class="field"><label for="run_reject">Rejected / damaged packs</label><input id="run_reject" type="number" min="0" step="1" value="0"></div>
+      <div class="field"><label for="run_overhead">Other batch cost (PKR)</label><input id="run_overhead" type="number" step="0.01" min="0" value="0" oninput="renderProductionCost()"></div>
+      <div class="field"><label for="run_note">Notes / operator</label><input id="run_note" placeholder="Shift, operator, remarks"></div>
+    </div><p class="help-copy">Other batch cost is for costing only. Record any actual cash payment separately in Expenses.</p></div>
+    <div class="card"><h3>2. Materials consumed</h3><div class="row">
+      <div class="field"><label for="run_mat">Material / packaging</label><select id="run_mat"></select></div>
+      <div class="field"><label for="run_qty">Consumed quantity (stock unit)</label><input id="run_qty" type="number" min="0.001" step="0.001"></div>
+      <div class="field action-field"><button class="btn alt" onclick="addRunMaterial()">Add material</button></div>
+    </div><div class="table-scroll"><table id="runLineTable"><thead><tr><th>Consumed material</th><th>Quantity</th><th>Current cost</th><th></th></tr></thead><tbody></tbody></table></div>
+      <div class="factory-total" id="run_summary">Add actual material consumption.</div><button class="btn full-btn" onclick="postProduction()">Post production batch</button><p class="help-copy">Posted batches are retained in history. Output is added to the selected SKU's aggregate stock, not a FIFO lot ledger.</p>
+    </div>
+    <div class="card"><div class="section-head"><h3>Production history</h3><button class="btn alt" onclick="exportProduction()">Excel</button></div><div class="table-scroll"><table id="productionTable"><thead><tr><th>Batch / date</th><th>Finished goods</th><th>Good packs</th><th>Rejected</th><th>Total cost</th><th>Cost / good pack</th><th>Details</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+  <div id="expenses" class="page">
+    <div class="card factory-hero"><div><h3>Factory cash expenses</h3><p>Record actual cash expenses for daily closing, such as wages, transport and electricity.</p></div></div>
+    <div class="card"><h3>New cash expense</h3><div class="row">
+      <div class="field"><label for="fx_date">Date *</label><input id="fx_date" type="date"></div>
+      <div class="field"><label for="fx_category">Category</label><select id="fx_category"><option>Wages</option><option>Electricity / Utilities</option><option>Transport</option><option>Maintenance</option><option>Rent</option><option>Other</option></select></div>
+      <div class="field"><label for="fx_amount">Amount (PKR) *</label><input id="fx_amount" type="number" min="0.01" step="0.01"></div>
+      <div class="field"><label for="fx_payee">Paid to *</label><input id="fx_payee"></div>
+      <div class="field"><label for="fx_note">Reference / remarks</label><input id="fx_note"></div>
+      <div class="field action-field"><button class="btn" onclick="postFactoryExpense()">Save expense</button></div>
+    </div></div><div class="card"><div class="section-head"><h3>Expense history</h3><button class="btn alt" onclick="exportFactoryExpenses()">Excel</button></div>
+    <div class="table-scroll"><table id="expenseTable"><thead><tr><th>Date</th><th>Category</th><th>Paid to</th><th>Amount</th><th>Reference</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+
+  <!-- PURCHASES -->
+  <div id="purchases" class="page">
+    <div class="card">
+      <h3>New Finished Goods Purchase</h3>
+      <div class="row">
+        <div class="field"><label>Supplier</label><select id="pur_supplier"></select></div>
+        <div class="field"><label>Invoice #</label><input id="pur_invoice"></div>
+        <div class="field"><label>Date</label><input type="date" id="pur_date"></div>
+        <div class="field"><label>Paid</label><input type="number" id="pur_paid" step="0.01" value="0" placeholder="0.00"></div>
+      </div>
+      <div class="row" style="margin-top:5px">
+        <div class="field" style="flex:3"><label>Product</label><select id="pur_prod"></select></div>
+        <div class="field"><label>Qty</label><input type="number" id="pur_qty" value="1" min="1"></div>
+        <div class="field"><label>Cost/Unit</label><input type="number" id="pur_cost" step="0.01"></div>
+        <div class="field"><label>Expiry</label><input type="date" id="pur_expiry"></div>
+        <div class="field" style="flex:0 0 auto"><label>&nbsp;</label><button class="btn alt" onclick="addPurchaseItem()">➕ Add</button></div>
+      </div>
+      <div style="overflow:auto;margin-top:6px"><table id="purchaseItemsTable"><thead><tr><th>#</th><th>Product</th><th>Qty</th><th>Cost</th><th>Total</th><th></th></tr></thead><tbody></tbody></table></div>
+      <div style="text-align:right;margin-top:6px">
+        <div style="font-weight:900;font-size:14px">Total: <span id="pur_total">Rs 0</span></div>
+        <button class="btn" onclick="savePurchase()" style="margin-top:6px">💾 Save Purchase</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>📜 Purchase History</h3>
+      <div style="overflow:auto;max-height:300px"><table id="purchaseHistoryTable"><thead><tr><th>Date</th><th>Supplier</th><th>Invoice</th><th>Total</th><th>Paid</th><th>Balance</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- SUPPLIERS -->
+  <div id="suppliers" class="page">
+    <div class="card">
+      <h3>🏭 Add Supplier</h3>
+      <div class="row">
+        <div class="field"><label>Name *</label><input id="sup_name"></div>
+        <div class="field"><label>Phone</label><input id="sup_phone"></div>
+        <div class="field"><label>Address</label><input id="sup_address"></div>
+        <div class="field" style="flex:0 0 auto"><label>&nbsp;</label><button class="btn" onclick="addSupplier()">➕ Add</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Suppliers List</h3>
+      <div style="overflow:auto"><table id="suppliersTable"><thead><tr><th>Name</th><th>Phone</th><th>Total Purchases</th><th>Paid</th><th>Balance</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- SALES HISTORY -->
+  <div id="sales" class="page">
+    <div class="card">
+      <div class="row">
+        <div class="field"><label>From</label><input type="date" id="sh_from"></div>
+        <div class="field"><label>To</label><input type="date" id="sh_to"></div>
+        <div class="field" style="flex:0 0 auto"><label>&nbsp;</label><button class="btn" onclick="renderSales()">🔍</button></div>
+        <div class="field" style="flex:0 0 auto"><label>&nbsp;</label><button class="btn alt" onclick="exportSalesExcel()">📥 Excel</button></div>
+      </div>
+      <div style="overflow:auto;margin-top:6px;max-height:calc(100vh - 230px)"><table id="salesTable"><thead><tr><th>Receipt</th><th>Date</th><th>Customer</th><th>Total</th><th>Received</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- RETURNS -->
+  <div id="returns" class="page">
+    <div class="card">
+      <h3>↩️ Process Return</h3>
+      <div class="row">
+        <div class="field"><label>Receipt #</label><input id="ret_receipt" placeholder="SW-1001" onchange="loadSaleForReturn()"></div>
+        <div class="field" style="flex:0 0 auto"><label>&nbsp;</label><button class="btn alt" onclick="loadSaleForReturn()">🔍 Load</button></div>
+      </div>
+      <div id="returnSaleInfo" style="margin-top:6px;font-size:11px;font-weight:700;color:#456"></div>
+      <div style="overflow:auto;margin-top:6px"><table id="returnItemsTable"><thead><tr><th>Product</th><th>Sold Qty</th><th>Return Qty</th><th>Price</th><th>Refund</th></tr></thead><tbody></tbody></table></div>
+      <div style="text-align:right;margin-top:6px">
+        <div style="font-weight:900;font-size:14px">Total Refund: <span id="ret_total">Rs 0</span></div>
+        <button class="btn warn" onclick="processReturn()" style="margin-top:6px">↩️ Process Return</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>📋 Return History</h3>
+      <div style="overflow:auto;max-height:280px"><table id="returnsHistoryTable"><thead><tr><th>Date</th><th>Receipt</th><th>Customer</th><th>Refund</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- CUSTOMERS -->
+  <div id="customers" class="page">
+    <div class="card">
+      <div class="row"><div class="field"><input id="custSearch" placeholder="🔍 Search customer..." oninput="renderCustomers()"></div><div class="field" style="flex:0 0 auto"><button class="btn alt" onclick="exportCustomersExcel()">📥 Excel</button></div></div>
+      <div style="overflow:auto;margin-top:6px"><table id="custTable"><thead><tr><th>Name</th><th>Phone</th><th>Billed</th><th>Paid</th><th>Arrears</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- ARREARS RECOVERY -->
+  <div id="arrears" class="page">
+    <div class="card">
+      <h3>💰 Receive Arrears Payment</h3>
+      <div class="row">
+        <div class="field"><label>Customer</label><select id="arr_customer"></select></div>
+        <div class="field"><label>Amount</label><input type="number" id="arr_amount" step="0.01" placeholder="0.00"></div>
+        <div class="field"><label>Note</label><input id="arr_note" placeholder="Cash/Online..."></div>
+        <div class="field" style="flex:0 0 auto"><label>&nbsp;</label><button class="btn" onclick="receiveArrears()">💵 Receive</button></div>
+      </div>
+      <div id="arrInfo" style="margin-top:6px;font-size:11px;font-weight:700;color:#456"></div>
+    </div>
+    <div class="card">
+      <h3>📋 Arrears Payments History</h3>
+      <div style="overflow:auto;max-height:350px"><table id="arrHistoryTable"><thead><tr><th>Date</th><th>Customer</th><th>Amount</th><th>Note</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- EXPIRY -->
+  <div id="expiry" class="page">
+    <div class="card"><div class="row"><div class="field"><label>Within days</label><input type="number" id="exp_days" value="90" onchange="renderExpiry()"></div></div><div id="expiryList" style="margin-top:8px"></div></div>
+  </div>
+
+  <!-- LOW STOCK -->
+  <div id="lowstock" class="page">
+    <div class="card"><div class="row"><div class="field"><label>Threshold</label><input type="number" id="low_threshold" value="10" onchange="renderLowStock()"></div></div><div id="lowstockList" style="margin-top:8px"></div></div>
+  </div>
+
+  <!-- REPORTS -->
+  <div id="reports" class="page">
+    <div class="card">
+      <div class="tabs"><button class="active" onclick="switchReport('sales',this)">Sales</button><button onclick="switchReport('stock',this)">Stock</button><button onclick="switchReport('arrears',this)">Arrears</button><button onclick="switchReport('purchases',this)">Purchases</button></div>
+      <div class="row"><div class="field"><label>From</label><input type="date" id="rep_from"></div><div class="field"><label>To</label><input type="date" id="rep_to"></div><div class="field" style="flex:0 0 auto"><label>&nbsp;</label><button class="btn" onclick="generateReport()">🔍</button></div><div class="field" style="flex:0 0 auto"><label>&nbsp;</label><button class="btn alt" onclick="exportReportExcel()">📥 Excel</button></div></div>
+      <div id="reportResult" style="margin-top:8px"></div>
+    </div>
+  </div>
+
+  <!-- DAILY CLOSING -->
+  <div id="closing" class="page">
+    <div class="card">
+      <h3>🌙 Daily Closing - <span id="closingDate"></span></h3>
+      <div class="stats-grid" id="closingStats"></div>
+      <div style="margin-top:10px">
+        <table><thead><tr><th>Type</th><th>Count</th><th>Amount</th></tr></thead><tbody id="closingTable"></tbody></table>
+      </div>
+      <button class="btn" onclick="saveDailyClosing()" style="margin-top:10px">💾 Save Closing Report</button>
+    </div>
+    <div class="card"><h3>📋 Closing History</h3><div style="overflow:auto;max-height:280px"><table id="closingHistoryTable"><thead><tr><th>Date</th><th>Sales</th><th>Cash in</th><th>Cash out</th><th>Net</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+
+  <!-- GROUPS -->
+  <div id="groups" class="page">
+    <div class="card">
+      <div class="row"><div class="field"><label>New Group</label><input id="g_name"></div><div class="field" style="flex:0 0 auto"><label>&nbsp;</label><button class="btn" onclick="addGroup()">➕</button></div><div class="field" style="flex:0 0 auto"><label>&nbsp;</label><button class="btn purple" onclick="aiReclassifyAll()">🤖 AI Re-classify</button></div></div>
+      <div id="groupsList" style="margin-top:8px"></div>
+    </div>
+  </div>
+
+  <!-- USERS -->
+  <div id="users" class="page">
+    <div class="card">
+      <h3>🔐 Add User</h3>
+      <div class="row">
+        <div class="field"><label>Username</label><input id="u_user"></div>
+        <div class="field"><label>Password</label><input id="u_pass" type="password"></div>
+        <div class="field"><label>Role</label><select id="u_role"><option value="owner">Owner (full)</option><option value="manager">Manager</option><option value="cashier">Cashier</option></select></div>
+        <div class="field" style="flex:0 0 auto"><label>&nbsp;</label><button class="btn" onclick="addUser()">➕ Add</button></div>
+      </div>
+    </div>
+    <div class="card"><h3>Users</h3><div style="overflow:auto"><table id="usersTable"><thead><tr><th>Username</th><th>Role</th><th>Actions</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+
+  <!-- BACKUP -->
+  <div id="backup" class="page">
+    <div class="card">
+      <div class="row">
+        <div class="field" style="flex:0 0 auto"><button class="btn" onclick="downloadJSON()">Full JSON backup</button></div><div class="field" style="flex:0 0 auto"><button class="btn alt" onclick="downloadBackupExcel()">Excel reports</button></div>
+        <div class="field" style="flex:0 0 auto"><button class="btn alt" onclick="downloadProductsExcel()">📦 Products</button></div>
+        <div class="field" style="flex:0 0 auto"><button class="btn gold" onclick="downloadSalesExcel()">🧾 Sales</button></div>
+        <div class="field" style="flex:0 0 auto"><button class="btn purple" onclick="downloadCustomersExcel()">👤 Customers</button></div>
+      </div>
+      <div style="margin-top:10px;padding:8px;background:#fff8e1;border-radius:5px;font-size:11px;font-weight:700;color:#856404">Before clearing browser data, download a Full JSON backup and save it outside the app. Excel reports are not a restorable backup.</div>
+      <div class="row" style="margin-top:10px"><div class="field"><label>Restore JSON</label><input type="file" id="restoreFile" accept=".json"></div><div class="field" style="flex:0 0 auto"><label>&nbsp;</label><button class="btn warn" onclick="restoreData()">⬆ Restore</button></div></div>
+    </div>
+  </div>
+
+
+  </div>
+<nav id="mobileNav" class="mobile-nav" aria-label="Quick navigation">
+    <button data-mobile="dashboard" class="active" onclick="navigateTo('dashboard')"><span>⌂</span>Home</button>
+    <button data-mobile="production" onclick="navigateTo('production')"><span>🏭</span>Production</button>
+    <button data-mobile="products" onclick="navigateTo('products')"><span>📦</span>Stock</button>
+    <button data-mobile="billing" onclick="navigateTo('billing')"><span>🧾</span>Sales</button>
+    <button onclick="toggleDrawer()" aria-label="More modules"><span>☰</span>More</button>
+  </nav>
+</main>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <span style="position:absolute;top:5px;right:10px;cursor:pointer;font-size:20px;color:#c00;font-weight:bold" onclick="closeModal()">×</span>
+    <h3 id="modalTitle" style="margin-bottom:6px;color:#0a6e4f;font-weight:800;padding-right:20px"></h3>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- SCANNER -->
+<div class="scanner-overlay" id="scannerOverlay">
+  <h3>📷 Scan Barcode</h3>
+  <video id="scannerVideo" autoplay></video>
+  <button class="close-scan" onclick="closeScanner()">✖ Close</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
